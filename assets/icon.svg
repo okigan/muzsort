@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C5CFF"/>
+      <stop offset="1" stop-color="#E0458B"/>
+    </linearGradient>
+    <linearGradient id="note" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F3ECFF"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS-style rounded square with margin -->
+  <rect x="100" y="100" width="824" height="824" rx="190" fill="url(#bg)"/>
+  <!-- film strip edge (video in) -->
+  <g fill="#FFFFFF" opacity="0.28">
+    <rect x="168" y="220" width="56" height="40" rx="10"/>
+    <rect x="168" y="310" width="56" height="40" rx="10"/>
+    <rect x="168" y="400" width="56" height="40" rx="10"/>
+    <rect x="168" y="490" width="56" height="40" rx="10"/>
+    <rect x="168" y="580" width="56" height="40" rx="10"/>
+    <rect x="168" y="670" width="56" height="40" rx="10"/>
+    <rect x="168" y="760" width="56" height="40" rx="10"/>
+  </g>
+  <!-- sound wave bars -->
+  <g fill="#FFFFFF" opacity="0.55">
+    <rect x="270" y="470" width="34" height="84" rx="17"/>
+    <rect x="326" y="420" width="34" height="184" rx="17"/>
+    <rect x="382" y="450" width="34" height="124" rx="17"/>
+  </g>
+  <!-- music note (audio out) -->
+  <g fill="url(#note)">
+    <path d="M500 300 L780 240 L780 640 L736 640 L736 330 L544 372 L544 700 L500 700 Z"/>
+    <ellipse cx="452" cy="712" rx="92" ry="72" transform="rotate(-18 452 712)"/>
+    <ellipse cx="690" cy="650" rx="92" ry="72" transform="rotate(-18 690 650)"/>
+  </g>
+</svg>

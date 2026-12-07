@@ -1,0 +1,14 @@
+{
+  "name": "muzsort",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "tauri dev",
+    "deps": "node scripts/fetch-deps.mjs",
+    "build": "node scripts/fetch-deps.mjs && tauri build --config src-tauri/tauri.bundle.conf.json",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

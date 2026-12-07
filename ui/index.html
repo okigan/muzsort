@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>muzsort</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <div class="group">
+      <button id="btn-add-files" class="btn" title="Add video files (Ctrl/⌘+O)">
+        <svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg><span>Add Files</span>
+      </button>
+      <button id="btn-add-folder" class="btn" title="Add every video in a folder">
+        <svg viewBox="0 0 20 20"><path d="M2.5 5.5a1 1 0 0 1 1-1h4l1.5 2h7.5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/></svg><span>Add Folder</span>
+      </button>
+      <span class="sep"></span>
+      <button id="btn-lookup" class="btn" disabled title="Find tags online for the selected files">
+        <svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5 17 17"/></svg><span>Look Up</span>
+      </button>
+      <button id="btn-reparse" class="btn" disabled title="Re-read artist/title from the file names">
+        <svg viewBox="0 0 20 20"><path d="M4 6h12M4 10h8M4 14h10"/></svg><span>From Names</span>
+      </button>
+      <button id="btn-remove" class="btn" disabled title="Remove selected from the list (Delete)">
+        <svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15"/></svg><span>Remove</span>
+      </button>
+    </div>
+    <div class="group right">
+      <div class="segmented" role="radiogroup" aria-label="Output format">
+        <button data-mode="mp3" role="radio" title="MP3 files. MP3 audio tracks are copied without re-encoding; AAC etc. are encoded at the chosen quality">MP3</button>
+        <button data-mode="copy" role="radio" title="Copy the audio stream as-is: instant, zero quality loss (AAC → .m4a)">Original (M4A)</button>
+      </div>
+      <select id="quality" title="MP3 quality">
+        <option value="320k">320 kbps</option>
+        <option value="256k">256 kbps</option>
+        <option value="192k">192 kbps</option>
+        <option value="160k">160 kbps</option>
+        <option value="128k">128 kbps</option>
+        <option value="V0">VBR V0 (~245)</option>
+        <option value="V2">VBR V2 (~190)</option>
+      </select>
+      <button id="btn-settings" class="btn" title="Settings: song recognition (AcoustID, AudD, ACRCloud), file name patterns">
+        <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/></svg><span>Settings</span>
+      </button>
+      <button id="btn-extract" class="btn primary" disabled>
+        <svg viewBox="0 0 20 20"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 16.5h12"/></svg><span id="extract-label">Extract</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="empty" class="empty">
+      <img src="icon.png" alt="" width="96" height="96" />
+      <h1>Drop videos here</h1>
+      <p>MP4, MOV, MKV, WebM… or use <b>Add Files</b> / <b>Add Folder</b>.<br/>
+         Audio is saved as tagged MP3 (copied without re-encoding when the video already has MP3 audio).</p>
+    </div>
+
+    <div id="table-wrap" class="table-wrap hidden">
+      <table id="table">
+        <thead>
+          <tr>
+            <th class="c-check"><input type="checkbox" id="check-all" title="Select all" /></th>
+            <th class="c-src">Source</th>
+            <th class="c-artist">Artist</th>
+            <th class="c-title">Title</th>
+            <th class="c-album">Album</th>
+            <th class="c-track">#</th>
+            <th class="c-year">Year</th>
+            <th class="c-genre">Genre</th>
+            <th class="c-out">Output file</th>
+            <th class="c-act"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="drop-overlay" class="drop-overlay hidden"><div>Drop to add</div></div>
+  </main>
+
+  <section class="options">
+    <label class="opt grow">
+      <span>Save to</span>
+      <div class="path-field">
+        <input id="out-dir" type="text" spellcheck="false" placeholder="Same folder as each video" />
+        <button id="btn-out-dir" class="btn small">Choose…</button>
+        <button id="btn-open-out" class="btn small" title="Show in Finder / Explorer">Open</button>
+      </div>
+    </label>
+    <label class="opt grow">
+      <span>File name</span>
+      <input id="name-template" type="text" spellcheck="false" />
+      <small class="tokens">
+        <button data-token="{artist}">artist</button><button data-token="{title}">title</button><button data-token="{album}">album</button><button data-token="{track}">track</button><button data-token="{year}">year</button><button data-token="{stem}">original</button>
+      </small>
+    </label>
+  </section>
+
+  <footer class="statusbar">
+    <span id="status-text">Ready</span>
+    <div id="progress" class="progress hidden"><div></div></div>
+    <span class="spacer"></span>
+    <span id="tool-status"></span>
+  </footer>
+
+  <!-- Lookup picker -->
+  <dialog id="lookup-dialog" class="sheet">
+    <form method="dialog">
+      <header>
+        <div>
+          <h2>Choose a match</h2>
+          <p id="lookup-sub" class="muted"></p>
+        </div>
+      </header>
+      <div class="search-row">
+        <input id="lookup-artist" placeholder="Artist" />
+        <input id="lookup-title" placeholder="Title" />
+        <button id="lookup-again" class="btn" type="button">Search</button>
+      </div>
+      <div id="lookup-log" class="log"></div>
+      <div id="lookup-results" class="results"></div>
+      <footer>
+        <span><span id="lookup-hint" class="muted"></span> <button id="lookup-setup" class="btn small" type="button">Set up recognition…</button></span>
+        <button class="btn" value="cancel">Cancel</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="settings-dialog" class="sheet narrow">
+    <form method="dialog">
+      <header><h2>Settings</h2></header>
+      <div class="form">
+        <fieldset class="services">
+          <legend>Song recognition <small class="muted">identify songs by their sound, like Shazam</small></legend>
+
+          <div class="svc">
+            <div class="svc-head"><b>AcoustID</b> <span class="badge good">free</span> <span id="svc-acoustid" class="svc-state"></span></div>
+            <p class="muted">Fingerprints the whole track and returns MusicBrainz data. Best for clean song audio. AcoustID uses two keys:</p>
+            <div class="two">
+              <label class="key">
+                <span>Application key <a href="#" data-url="https://acoustid.org/new-application">register muzsort →</a></span>
+                <input id="set-acoustid" type="text" spellcheck="false" placeholder="from acoustid.org/new-application" />
+              </label>
+              <label class="key">
+                <span>Your user key <a href="#" data-url="https://acoustid.org/api-key">acoustid.org/api-key →</a></span>
+                <div class="path-field">
+                  <input id="set-acoustid-user" type="text" spellcheck="false" placeholder="required from 2027" />
+                  <button id="btn-acoustid-link" class="btn small" type="button" title="Approve muzsort in your browser and fill in the user key automatically">Link…</button>
+                </div>
+              </label>
+            </div>
+            <small id="fpcalc-status" class="muted"></small>
+          </div>
+
+          <div class="svc">
+            <div class="svc-head"><b>AudD</b> <span class="badge">300 free, then $5/mo</span> <span id="svc-audd" class="svc-state"></span></div>
+            <p class="muted">Recognises a 12-second snippet, even with talking or noise over the music.
+              <a href="#" data-url="https://dashboard.audd.io/">Get an API token</a></p>
+            <input id="set-audd" type="text" spellcheck="false" placeholder="API token" />
+          </div>
+
+          <div class="svc">
+            <div class="svc-head"><b>ACRCloud</b> <span class="badge">14-day trial</span> <span id="svc-acr" class="svc-state"></span></div>
+            <p class="muted">Commercial recognition engine with a very large catalogue. Create an “Audio &amp; Video Recognition” project.
+              <a href="#" data-url="https://console.acrcloud.com/">Open console</a></p>
+            <div class="three">
+              <input id="set-acr-host" type="text" spellcheck="false" placeholder="Host, e.g. identify-eu-west-1.acrcloud.com" />
+              <input id="set-acr-key" type="text" spellcheck="false" placeholder="Access key" />
+              <input id="set-acr-secret" type="password" spellcheck="false" placeholder="Access secret" />
+            </div>
+          </div>
+
+          <label class="row">
+            <input id="set-always-all" type="checkbox" />
+            <span>Ask every service, even after a free one already recognised the song <small class="muted">(uses paid requests)</small></span>
+          </label>
+        </fieldset>
+        <label>
+          <span>File name patterns <small class="muted">tried in order, used to read artist/title from video names</small></span>
+          <textarea id="set-patterns" rows="4" spellcheck="false"></textarea>
+        </label>
+        <label class="row">
+          <input id="set-autoapply" type="checkbox" />
+          <span>When looking up several files, apply confident matches (score ≥ 90) automatically</span>
+        </label>
+        <label class="row">
+          <input id="set-overwrite" type="checkbox" />
+          <span>Overwrite existing files instead of adding “(2)”</span>
+        </label>
+        <label class="row">
+          <input id="set-keep-tags" type="checkbox" />
+          <span>Prefer tags already inside the video over file name parsing</span>
+        </label>
+      </div>
+      <footer>
+        <span></span>
+        <button class="btn primary" value="ok">Done</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
