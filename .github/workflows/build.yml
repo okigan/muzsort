@@ -77,5 +77,10 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*
+          # artifacts keep their msi/ nsis/ dmg/ sub-folders
+          files: |
+            dist/**/*.msi
+            dist/**/*.exe
+            dist/**/*.dmg
+          fail_on_unmatched_files: true
           generate_release_notes: true
