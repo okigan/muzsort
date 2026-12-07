@@ -75,12 +75,28 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      # Stable, version-free names so README links like
+      # .../releases/latest/download/muzsort-windows-setup.exe always work.
+      - name: Rename installers
+        run: |
+          shopt -s globstar
+          mkdir out
+          cp dist/**/*-setup.exe out/muzsort-windows-setup.exe
+          cp dist/**/*.msi       out/muzsort-windows.msi
+          cp dist/**/*.dmg       out/muzsort-macos-apple-silicon.dmg
+          ls -la out
+        shell: bash
       - uses: softprops/action-gh-release@v2
         with:
-          # artifacts keep their msi/ nsis/ dmg/ sub-folders
-          files: |
-            dist/**/*.msi
-            dist/**/*.exe
-            dist/**/*.dmg
+          files: out/*
           fail_on_unmatched_files: true
           generate_release_notes: true
+          body: |
+            ## Download
+            | | |
+            |---|---|
+            | **Windows** (installer) | [muzsort-windows-setup.exe](https://github.com/okigan/muzsort/releases/download/${{ github.ref_name }}/muzsort-windows-setup.exe) |
+            | Windows (MSI) | [muzsort-windows.msi](https://github.com/okigan/muzsort/releases/download/${{ github.ref_name }}/muzsort-windows.msi) |
+            | **macOS** (Apple Silicon) | [muzsort-macos-apple-silicon.dmg](https://github.com/okigan/muzsort/releases/download/${{ github.ref_name }}/muzsort-macos-apple-silicon.dmg) |
+
+            The installers aren't code-signed yet. On Windows click *More info → Run anyway*; on macOS right-click the app → *Open* the first time.

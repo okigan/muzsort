@@ -1,5 +1,16 @@
 # muzsort
 
+## ⬇️ Download
+
+| Platform | Download |
+|---|---|
+| **Windows** 10/11 (x64) | [**muzsort-windows-setup.exe**](https://github.com/okigan/muzsort/releases/latest/download/muzsort-windows-setup.exe) · [MSI](https://github.com/okigan/muzsort/releases/latest/download/muzsort-windows.msi) |
+| **macOS** (Apple Silicon) | [**muzsort-macos-apple-silicon.dmg**](https://github.com/okigan/muzsort/releases/latest/download/muzsort-macos-apple-silicon.dmg) |
+
+All versions: [Releases](https://github.com/okigan/muzsort/releases) · Latest CI builds: [Actions → build](https://github.com/okigan/muzsort/actions/workflows/build.yml) (under *Artifacts*)
+
+> Not code-signed yet: on Windows click *More info → Run anyway*; on macOS right-click the app → *Open* the first time.
+
 Desktop app (Windows + macOS) that pulls the audio out of video files, recognises the song
 by its sound, and saves neatly named, fully tagged MP3s.
 
