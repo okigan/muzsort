@@ -1,5 +1,10 @@
 # muzsort
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img alt="muzsort: videos in, tagged MP3s out" src="docs/screenshot-light.png" width="100%">
+</picture>
+
 ## ⬇️ Download
 
 | Platform | Download |
